@@ -36,6 +36,12 @@ Offline / no-key mode:
 uv run ai-engineer --mock && uv run ai-engineer-eval
 ```
 
+Run validation checks only (re-checks the saved `outputs/extractions.json` across 8 automated checks: schema validity, note coverage, no fabricated doses, uncertainty flags, medication status accuracy, allergy warnings, clinical qualifier accuracy, and adverse reaction capture):
+
+```bash
+uv run ai-engineer-eval
+```
+
 ## Deliverables (within 72 hours)
 
 1. Link to a Git repository (public or private invite, no proprietary code).
