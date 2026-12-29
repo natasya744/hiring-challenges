@@ -42,6 +42,14 @@ Run validation checks only (re-checks the saved `outputs/extractions.json` acros
 uv run ai-engineer-eval
 ```
 
+### Decision Log
+
+1. **Structured extraction:** Used Pydantic models with OpenAI Structured Outputs to enforce a consistent, validated extraction schema.
+2. **Clinical accuracy:** Prioritized faithful extraction over inference, preserving negations, clinical qualifiers, and uncertainty instead of inventing missing information.
+3. **Medication handling:** Used explicit medication status values (`active`, `stopped`, `prescribed`, `uncertain`) to distinguish medication states.
+4. **Reliability:** Implemented retry handling and a fallback extraction path to prevent failures from silently producing fabricated clinical data.
+5. **Evaluation:** Added a mock mode and automated evaluation checks to validate schema compliance, note coverage, medication status, uncertainty handling, and potential hallucinations.
+
 ## Deliverables (within 72 hours)
 
 1. Link to a Git repository (public or private invite, no proprietary code).
