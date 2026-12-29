@@ -1,0 +1,68 @@
+"""Strict Pydantic schemas for German clinical note extraction."""
+
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+MedicationStatus = Literal["active", "stopped", "prescribed", "uncertain"]
+
+
+class ClinicalNoteInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    id: str
+    language: str
+    text: str
+
+
+class Medication(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str = Field(..., min_length=1, description="Medication name as stated in the note.")
+    dose: str | None = Field(
+        default=None,
+        description="Dose exactly as stated, or null if missing, illegible, or uncertain.",
+    )
+    status: MedicationStatus = Field(
+        ...,
+        description="Medication status: active, stopped, prescribed, or uncertain.",
+    )
+
+
+class ClinicalNoteExtraction(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    symptoms: list[str] = Field(
+        default_factory=list,
+        description="Symptoms or clinical findings explicitly reported in the note.",
+    )
+    medications: list[Medication] = Field(
+        default_factory=list,
+        description="Medications explicitly mentioned with dose (or null) and status.",
+    )
+    allergies_or_warnings: list[str] = Field(
+        default_factory=list,
+        description="Allergies, adverse reactions, intolerances, or clinical warnings.",
+    )
+    follow_up_actions: list[str] = Field(
+        default_factory=list,
+        description="Follow-up instructions, recommendations, appointments, or verifications.",
+    )
+    uncertainty_flags: list[str] = Field(
+        default_factory=list,
+        description="Anything missing, ambiguous, unconfirmed, illegible, or needing doctor verification.",
+    )
+
+
+class ExtractionResult(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    note_id: str
+    extraction: ClinicalNoteExtraction
+    model: str
+    latency_ms: float
+    input_tokens: int
+    output_tokens: int
+    estimated_cost_usd: float
+    attempts: int
+    used_fallback: bool = False

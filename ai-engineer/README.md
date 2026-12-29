@@ -21,6 +21,21 @@ Build a small Python script or service that takes the 5 synthetic German clinica
 3. Add a lightweight evaluation script (at least 5 automated checks covering schema validity, no fabricated values, and medication status accuracy) and log latency + estimated token cost per note.
 4. Keep everything runnable locally (README with a 2-command setup; you may use any LLM API or a clean mock/local model interface with real prompt + evaluation logic).
 
+## Quickstart (2-command setup)
+
+Run from `hiring-challenges/ai-engineer` (copy `.env.example` to `.env` and add your `OPENAI_API_KEY` for live OpenAI calls, or pass `--mock` to run offline without a key):
+
+```bash
+uv sync
+uv run ai-engineer && uv run ai-engineer-eval
+```
+
+Offline / no-key mode:
+
+```bash
+uv run ai-engineer --mock && uv run ai-engineer-eval
+```
+
 ## Deliverables (within 72 hours)
 
 1. Link to a Git repository (public or private invite, no proprietary code).
