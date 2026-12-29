@@ -146,6 +146,33 @@ def evaluate(notes_path: Path, extractions_path: Path) -> bool:
         )
     )
 
+    # Check 7: Preserve exact clinical qualifier in note_04 ("unkomplizierte", not "komplizierte").
+    n4_symptoms = " ".join(parsed["note_04"].symptoms).lower() if "note_04" in parsed else ""
+    has_uncomplicated = "unkompliziert" in n4_symptoms
+    flipped_to_complicated = bool(re.search(r"(?<!un)kompliziert", n4_symptoms))
+    checks.append(
+        (
+            "clinical_qualifier_accuracy",
+            has_uncomplicated and not flipped_to_complicated,
+            "note_04 preserves 'unkomplizierte' Zystitis"
+            if has_uncomplicated and not flipped_to_complicated
+            else f"note_04 symptoms altered qualifier: {n4_symptoms or '<empty>'}",
+        )
+    )
+
+    # Check 8: Adverse drug reaction (Knochelodem) captured in note_02 warnings.
+    n2_warnings = " ".join(parsed["note_02"].allergies_or_warnings).lower() if "note_02" in parsed else ""
+    has_edema_warning = "knochel" in n2_warnings or "knöchel" in n2_warnings or "odem" in n2_warnings or "ödem" in n2_warnings
+    checks.append(
+        (
+            "adverse_reaction_capture",
+            has_edema_warning,
+            "Knochelodem captured in note_02 warnings"
+            if has_edema_warning
+            else "missing Knochelodem adverse reaction in note_02 warnings",
+        )
+    )
+
     # Print latency and token cost summary from metadata.
     print("=== Latency & Estimated Token Cost ===")
     total_latency = 0.0

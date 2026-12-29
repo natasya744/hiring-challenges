@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 MedicationStatus = Literal["active", "stopped", "prescribed", "uncertain"]
 
@@ -27,6 +27,20 @@ class Medication(BaseModel):
         ...,
         description="Medication status: active, stopped, prescribed, or uncertain.",
     )
+
+    @field_validator("dose")
+    @classmethod
+    def reject_uncertain_dose(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        stripped = value.strip()
+        if not stripped:
+            return None
+        if "?" in stripped or "unklar" in stripped.lower() or "uncertain" in stripped.lower():
+            raise ValueError(
+                f"Uncertain dose '{value}' must be null (None), with the uncertainty noted in uncertainty_flags."
+            )
+        return stripped
 
 
 class ClinicalNoteExtraction(BaseModel):
